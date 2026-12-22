@@ -46,37 +46,12 @@
                     <div class="text-secondary mb-1">Profile Completion</div>
                     <strong><?= esc((string) $completion) ?>%</strong>
                 </div>
-                <?php if (! empty($walletCooldownUntil)): ?>
-                <div class="col-12">
-                    <div class="text-secondary mb-1">Withdrawal destination cooldown</div>
-                    <strong><?= esc($walletCooldownUntil) ?></strong>
-                    <div class="field-hint">Applies when withdrawals are activated. Withdrawals are not available now.</div>
-                </div>
-                <?php endif; ?>
+
             </div>
             <div class="mt-3">
                 <a class="btn btn-outline-gold btn-sm" href="<?= site_url('member/security') ?>">Change Password</a>
             </div>
         </div>
-
-        <?php if (! empty($walletEvents)): ?>
-        <div class="card-premium">
-            <h2 class="h6 mb-2">Wallet Change History</h2>
-            <div class="table-responsive">
-                <table class="table table-dark-premium table-sm mb-0">
-                    <thead><tr><th>When</th><th>New Address</th></tr></thead>
-                    <tbody>
-                    <?php foreach ($walletEvents as $ev): ?>
-                        <tr>
-                            <td><?= esc($ev['created_at'] ?? '') ?></td>
-                            <td><code><?= esc(substr((string) ($ev['new_wallet'] ?? ''), 0, 10)) ?>…</code></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <?php endif; ?>
     </div>
 
     <div class="col-lg-7">
@@ -102,20 +77,6 @@
                            value="<?= esc(old('email', $email ?? '')) ?>"
                            data-validate="required|email" data-label="Email Address">
                     <div class="field-hint">A new email requires verification before your login identity changes.</div>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="usdt_wallet">USDT Wallet Address (BEP20)</label>
-                    <input class="form-control" type="text" id="usdt_wallet" name="usdt_wallet" required maxlength="255"
-                           value="<?= esc(old('usdt_wallet', $profile->usdt_wallet)) ?>"
-                           pattern="^0x[a-fA-F0-9]{40}$">
-                    <div class="field-hint">Must be a BEP20 address. Changing destination starts a withdrawal cooldown when withdrawals are enabled.</div>
-                </div>
-                <div class="mb-3 form-check">
-                    <input class="form-check-input" type="checkbox" value="1" id="confirm_wallet_change" name="confirm_wallet_change"
-                        <?= old('confirm_wallet_change') ? 'checked' : '' ?>>
-                    <label class="form-check-label" for="confirm_wallet_change">
-                        I confirm changing my USDT wallet destination (required only when the address changes)
-                    </label>
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="current_password">Current Password</label>

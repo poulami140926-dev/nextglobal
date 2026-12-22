@@ -1,7 +1,7 @@
 <?= $this->extend('layouts/admin') ?>
 <?= $this->section('content') ?>
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-    <p class="page-subtitle mb-0">Member accounts activate on first approved coin purchase.</p>
+    <p class="page-subtitle mb-0">Member accounts activate after the first approved investment.</p>
     <a class="btn btn-gold" href="<?= site_url('admin/members/create') ?>">Register Member</a>
 </div>
 
@@ -48,20 +48,17 @@ $canImpersonate = ! empty($canImpersonate);
                 <th>Status</th>
                 <th>Joined</th>
                 <th>Active Since</th>
-                <th>Activation Purchase ID</th>
-                <th>Purchased Coins</th>
                 <th class="text-nowrap">Actions</th>
             </tr>
             </thead>
             <tbody>
             <?php if ($members === []): ?>
-                <tr><td colspan="9" class="text-secondary">No members found.</td></tr>
+                <tr><td colspan="7" class="text-secondary">No members found.</td></tr>
             <?php else: ?>
                 <?php foreach ($members as $member): ?>
                     <?php
                     $uid = (int) $member->user_id;
                     $sponsor = $sponsors[$uid] ?? '—';
-                    $coins = $purchasedCoins[$uid] ?? '0';
                     ?>
                     <tr>
                         <td><?= esc($member->member_id) ?></td>
@@ -70,8 +67,6 @@ $canImpersonate = ! empty($canImpersonate);
                         <td><span class="badge-status <?= esc($member->account_status) ?>"><?= esc(ucfirst($member->account_status)) ?></span></td>
                         <td class="text-nowrap"><?= ! empty($member->created_at) ? esc(date('d M Y, H:i', strtotime((string) $member->created_at))) : '—' ?></td>
                         <td class="text-nowrap"><?= ! empty($member->activated_at) ? esc(date('d M Y, H:i', strtotime((string) $member->activated_at))) : '—' ?></td>
-                        <td><?= ! empty($member->activation_purchase_ref) ? '<code>' . esc($member->activation_purchase_ref) . '</code>' : '—' ?></td>
-                        <td><?= esc($coins) ?></td>
                         <td class="text-nowrap">
                             <a class="btn btn-sm btn-outline-gold" href="<?= site_url('admin/members/' . $member->member_id) ?>">View</a>
                             <?php if ($canImpersonate): ?>

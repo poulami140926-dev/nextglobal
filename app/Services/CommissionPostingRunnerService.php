@@ -112,6 +112,8 @@ class CommissionPostingRunnerService
         ?string $onlyPurchaseRef = null,
         ?string $approvedSince = null
     ): array {
+        throw new RuntimeException('Commission calculations are disabled in USD investment-only mode.');
+
         $db    = db_connect();
         $plans = $this->plans ?? new CommissionPlanService();
         $snaps = $this->snapshots ?? new PurchaseSponsorSnapshotService();
@@ -343,6 +345,8 @@ class CommissionPostingRunnerService
      */
     public function postApprovedPurchaseEvent(string $purchaseRef, int $actorUserId, ?string $group = null): ?array
     {
+        throw new RuntimeException('Commission posting is disabled in USD investment-only mode.');
+
         $cfg = $this->config ?? config('Platform');
         if (! (bool) $cfg->commissionPostingEnabled || ! (bool) $cfg->commissionAutoPostOnApprovalEnabled) {
             return null;
@@ -420,6 +424,8 @@ class CommissionPostingRunnerService
      */
     public function run(array $opts): array
     {
+        throw new RuntimeException('Commission posting is disabled in USD investment-only mode.');
+
         if (config('ClientDemo')->enabled) {
             throw new \RuntimeException('Financial processing is unavailable in client demo mode.');
         }

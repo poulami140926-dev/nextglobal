@@ -6,7 +6,6 @@ namespace App\Controllers\Member;
 
 use App\Controllers\BaseController;
 use App\Models\MemberProfileModel;
-use App\Models\MemberWalletChangeEventModel;
 use App\Models\SponsorRelationshipModel;
 use InvalidArgumentException;
 
@@ -23,18 +22,12 @@ class ProfileController extends BaseController
 
         $relationship = model(SponsorRelationshipModel::class)->findByMemberUserId($userId);
         $email        = auth()->user()?->getEmail();
-        $activation   = service('memberActivationService')->statusForMember($userId);
-        $walletEvents = model(MemberWalletChangeEventModel::class)->recentForUser($userId, 5);
-
         return view('member/profile/index', [
             'title'        => 'My Profile',
             'profile'      => $profile,
             'relationship' => $relationship,
             'email'        => $email,
-            'activation'   => $activation,
             'completion'   => $profile->profileCompletionPercent(),
-            'walletEvents' => $walletEvents,
-            'walletCooldownUntil' => service('memberProfileService')->walletCooldownUntil($userId),
         ]);
     }
 
@@ -52,9 +45,7 @@ class ProfileController extends BaseController
                     'member_name'            => (string) $this->request->getPost('member_name'),
                     'mobile'                 => (string) $this->request->getPost('mobile'),
                     'email'                  => (string) $this->request->getPost('email'),
-                    'usdt_wallet'            => (string) $this->request->getPost('usdt_wallet'),
                     'current_password'       => (string) $this->request->getPost('current_password'),
-                    'confirm_wallet_change'  => (string) $this->request->getPost('confirm_wallet_change'),
                 ],
                 $this->request->getIPAddress(),
                 (string) $this->request->getUserAgent()

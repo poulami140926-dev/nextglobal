@@ -54,7 +54,6 @@ class MemberController extends BaseController
 
         $members = $builder->paginate(20);
         $sponsors = [];
-        $purchasedCoins = [];
 
         $userIds = [];
         foreach ($members as $member) {
@@ -69,11 +68,6 @@ class MemberController extends BaseController
             foreach ($rels as $rel) {
                 $sponsors[(int) $rel['member_user_id']] = (string) ($rel['sponsor_member_id'] ?? '—');
             }
-
-            foreach ($userIds as $uid) {
-                $summary = service('memberCoinOwnershipService')->summaryForUser($uid);
-                $purchasedCoins[$uid] = $summary['total_acquired'] ?? '0';
-            }
         }
 
         return view('admin/members/index', [
@@ -83,7 +77,7 @@ class MemberController extends BaseController
             'members'         => $members,
             'pager'           => $profiles->pager,
             'sponsors'        => $sponsors,
-            'purchasedCoins'  => $purchasedCoins,
+
             'canImpersonate'  => $this->userCan('admin.members.impersonate'),
         ]);
     }
@@ -119,7 +113,7 @@ class MemberController extends BaseController
             'sponsor_id'  => (string) $this->request->getPost('sponsor_id'),
             'mobile'      => (string) $this->request->getPost('mobile'),
             'email'       => strtolower(trim((string) $this->request->getPost('email'))),
-            'usdt_wallet' => (string) $this->request->getPost('usdt_wallet'),
+
             'password'    => (string) $this->request->getPost('password'),
         ];
 
@@ -138,7 +132,7 @@ class MemberController extends BaseController
         }
 
         if (! empty($result['email_verification_required'])) {
-            $message = 'Member ' . $result['member_id'] . ' created. Email verification and the first approved coin purchase are required before activation.';
+            $message = 'Member ' . $result['member_id'] . ' created. Email verification and an approved investment are required before activation.';
             if (empty($result['verification_email_sent'])) {
                 $message .= ' Verification email delivery failed; ask the member to resend after SMTP is configured.';
             }
@@ -150,7 +144,7 @@ class MemberController extends BaseController
         return redirect()->to(site_url('admin/members'))
             ->with(
                 'success',
-                'Member ' . $result['member_id'] . ' created. They can sign in now. Business activation still requires the first approved coin purchase.'
+                'Member ' . $result['member_id'] . ' created. They can sign in now. Account activation requires an approved investment.'
             );
     }
 
@@ -180,16 +174,12 @@ class MemberController extends BaseController
             $email = $user->getEmail();
         }
 
-        $activation = service('memberActivationService')->statusForMember((int) $profile->user_id);
-        $owned = service('memberCoinOwnershipService')->summaryForUser((int) $profile->user_id);
-
         return view('admin/members/show', [
             'title'          => 'Member Profile',
             'profile'        => $profile,
             'relationship'   => $relationship,
             'email'          => $email,
-            'activation'     => $activation,
-            'purchasedCoins' => $owned['total_acquired'] ?? '0',
+            'investmentSummary' => service('investmentService')->memberSummary((int) $profile->user_id),
             'canImpersonate' => $this->userCan('admin.members.impersonate'),
         ]);
     }

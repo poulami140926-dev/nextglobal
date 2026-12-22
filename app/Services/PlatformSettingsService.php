@@ -312,7 +312,7 @@ class PlatformSettingsService
             'timezone'                  => (string) config('App')->appTimezone,
             'date_format'               => 'Y-m-d H:i',
             'registration_enabled'      => '1',
-            'sponsor_required'          => '1',
+            'sponsor_required'          => '0',
             'registration_instructions' => '',
             'notify_admin_alerts'       => '1',
             'notify_member_events'      => '0',

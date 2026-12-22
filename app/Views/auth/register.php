@@ -10,7 +10,7 @@ $regInstructions = $regInstructions ?? '';
     <div class="auth-panel">
         <div class="auth-card">
             <h2>Member Registration</h2>
-            <p class="subtitle">Joining is free. New accounts remain inactive until the first approved coin purchase.</p>
+            <p class="subtitle">Joining is free. Your account becomes active after an administrator approves your first investment.</p>
             <?php if ($regInstructions !== ''): ?>
                 <div class="alert alert-secondary py-2"><?= esc($regInstructions) ?></div>
             <?php endif; ?>
@@ -52,13 +52,6 @@ $regInstructions = $regInstructions ?? '';
                     <input class="form-control" type="email" id="email" name="email" value="<?= esc(old('email')) ?>" required
                            data-validate="required|email" data-label="Email Address">
                     <div class="field-hint" data-validate-hint></div>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label" for="usdt_wallet">USDT Wallet Address</label>
-                    <input class="form-control" type="text" id="usdt_wallet" name="usdt_wallet" value="<?= esc(old('usdt_wallet')) ?>" required
-                           data-validate="required|max:255" data-label="USDT Wallet Address"
-                           placeholder="Enter any wallet address">
-                    <div class="field-hint" data-validate-hint>Any wallet address format is accepted.</div>
                 </div>
                 <div class="mb-3">
                     <label class="form-label" for="password">Password</label>

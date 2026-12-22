@@ -57,6 +57,8 @@ class FinancialAutomationRunnerService
      */
     public function run(?DateTimeImmutable $now = null, ?string $group = null): array
     {
+        throw new \RuntimeException('Financial earnings automation is disabled in USD investment-only mode.');
+
         if (config('ClientDemo')->enabled) {
             throw new \RuntimeException('Financial processing is unavailable in client demo mode.');
         }

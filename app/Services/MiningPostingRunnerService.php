@@ -144,6 +144,8 @@ class MiningPostingRunnerService
      */
     public function run(array $opts): array
     {
+        throw new RuntimeException('Mining posting is disabled in USD investment-only mode.');
+
         if (config('ClientDemo')->enabled) {
             throw new \RuntimeException('Financial processing is unavailable in client demo mode.');
         }

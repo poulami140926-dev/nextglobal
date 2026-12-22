@@ -13,6 +13,7 @@ use App\Services\RegistrationEmailVerificationService;
 use App\Services\SponsorValidator;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\DatabaseTestTrait;
+use CodeIgniter\Test\FeatureTestTrait;
 use CodeIgniter\Email\Email;
 use Config\Email as EmailConfig;
 use Config\Platform;
@@ -23,6 +24,7 @@ use Config\Platform;
 final class RegistrationAuthTest extends CIUnitTestCase
 {
     use DatabaseTestTrait;
+    use FeatureTestTrait;
 
     protected $migrate     = true;
     protected $migrateOnce = false;
@@ -100,6 +102,50 @@ final class RegistrationAuthTest extends CIUnitTestCase
         $this->assertFalse($result['verification_email_sent']);
         $this->assertTrue($result['user']->inGroup('member'));
         $this->assertFalse($result['user']->inGroup('admin'));
+    }
+
+    public function testPublicRegistrationCanOmitSponsorWhenSponsorIsOptional(): void
+    {
+        $result = service('registrationService')->register([
+            'member_name' => 'Standalone Member',
+            'sponsor_id'  => '',
+            'mobile'      => '9876543211',
+            'email'       => 'standalone@example.com',
+            'usdt_wallet' => '0x2234567890abcdef1234567890abcdef12345678',
+            'password'    => 'Password123!',
+        ]);
+
+        $relationship = db_connect()->table('sponsor_relationships')
+            ->where('member_user_id', (int) $result['user']->id)
+            ->get()
+            ->getRowArray();
+
+        $this->assertNull($relationship);
+    }
+
+    public function testPublicRegistrationWorksInDemoMode(): void
+    {
+        $demo       = config('ClientDemo');
+        $wasEnabled = $demo->enabled;
+        $demo->enabled = true;
+
+        try {
+            $response = $this->post('register', [
+                'member_name'      => 'Demo Signup',
+                'sponsor_id'       => '',
+                'mobile'           => '9876543212',
+                'email'            => 'demo-signup@example.com',
+                'usdt_wallet'      => '0x3234567890abcdef1234567890abcdef12345678',
+                'password'         => 'Password123!',
+                'password_confirm' => 'Password123!',
+            ]);
+
+            $response->assertRedirectTo(site_url('login'));
+            $this->assertNotNull(model(\CodeIgniter\Shield\Models\UserModel::class)
+                ->findByCredentials(['email' => 'demo-signup@example.com']));
+        } finally {
+            $demo->enabled = $wasEnabled;
+        }
     }
 
     public function testMemberIdGenerationIsUniqueAndSequential(): void

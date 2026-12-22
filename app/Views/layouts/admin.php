@@ -22,25 +22,6 @@ $uri = uri_string();
 $is = static function (string $prefix) use ($uri): bool {
     return $uri === $prefix || str_starts_with($uri, $prefix . '/');
 };
-$isPaymentApprovals = $is('admin/payment-approvals')
-    || $is('admin/purchases')
-    || $is('admin/deposits');
-$isPaymentMonitoring = $is('admin/payment-monitoring')
-    || $uri === 'admin/payment-health'
-    || $uri === 'admin/payment-reconciliation'
-    || $is('admin/payment-audit')
-    || $uri === 'admin/deployment-preflight'
-    || $uri === 'admin/finance'
-    || $is('admin/finance/alerts')
-    || $is('admin/finance/notifications')
-    || $is('admin/finance/allocations')
-    || $is('admin/finance/remediations');
-$isCommissions = $is('admin/commissions')
-    || $is('admin/commission-wallet')
-    || $is('admin/commission-postings')
-    || $is('admin/referrals')
-    || $uri === 'admin/genealogy';
-$isWallets = $is('admin/wallets') || $is('admin/withdrawals') || $is('admin/withdrawal-settings');
 ?>
 <div class="app-shell" data-app-shell>
     <aside class="sidebar">
@@ -64,54 +45,12 @@ $isWallets = $is('admin/wallets') || $is('admin/withdrawals') || $is('admin/with
             <i class="bi bi-life-preserver"></i><span class="nav-label">Support Tickets</span>
         </a>
 
-        <div class="nav-section-title">Coin Management</div>
-        <a class="side-link <?= str_starts_with($uri, 'admin/coins/inventory') || $uri === 'admin/coins' ? 'active' : '' ?>" href="<?= site_url('admin/coins/inventory') ?>">
-            <i class="bi bi-box-seam"></i><span class="nav-label">Coin Inventory</span>
-        </a>
-        <a class="side-link <?= str_starts_with($uri, 'admin/coins/price') ? 'active' : '' ?>" href="<?= site_url('admin/coins/price') ?>">
-            <i class="bi bi-currency-exchange"></i><span class="nav-label">Coin Pricing</span>
-        </a>
-        <a class="side-link <?= str_starts_with($uri, 'admin/locking') ? 'active' : '' ?>" href="<?= site_url('admin/locking') ?>">
-            <i class="bi bi-lock"></i><span class="nav-label">Coin Locking</span>
-        </a>
-        <a class="side-link <?= str_starts_with($uri, 'admin/coins/selling') ? 'active' : '' ?>" href="<?= site_url('admin/coins/selling') ?>">
-            <i class="bi bi-shop"></i><span class="nav-label">Coin Selling</span>
-        </a>
-
-        <div class="nav-section-title">Payment Management</div>
-        <a class="side-link <?= $isPaymentApprovals ? 'active' : '' ?>" href="<?= site_url('admin/payment-approvals') ?>">
-            <i class="bi bi-shield-check"></i><span class="nav-label">Payment Approvals</span>
-        </a>
-        <a class="side-link <?= str_starts_with($uri, 'admin/payment-details') || str_starts_with($uri, 'admin/payment-settings') || str_starts_with($uri, 'admin/networks') ? 'active' : '' ?>" href="<?= site_url('admin/payment-details') ?>">
-            <i class="bi bi-qr-code"></i><span class="nav-label">Payment Details</span>
-        </a>
-        <a class="side-link <?= $isPaymentMonitoring ? 'active' : '' ?>" href="<?= site_url('admin/payment-monitoring') ?>">
-            <i class="bi bi-activity"></i><span class="nav-label">Payment Monitoring</span>
-        </a>
-
-        <div class="nav-section-title">Earnings &amp; Wallets</div>
-        <a class="side-link <?= str_starts_with($uri, 'admin/mining') ? 'active' : '' ?>" href="<?= site_url('admin/mining') ?>">
-            <i class="bi bi-cpu"></i><span class="nav-label">Mining</span>
-        </a>
-        <a class="side-link <?= $isCommissions ? 'active' : '' ?>" href="<?= site_url('admin/commissions') ?>">
-            <i class="bi bi-diagram-3"></i><span class="nav-label">Commissions &amp; Referrals</span>
-        </a>
-        <a class="side-link <?= $isWallets ? 'active' : '' ?>" href="<?= site_url('admin/wallets') ?>">
-            <i class="bi bi-safe"></i><span class="nav-label">Wallets &amp; Withdrawals</span>
-        </a>
-
-        <div class="nav-section-title">Automation</div>
-        <a class="side-link <?= str_starts_with($uri, 'admin/financial-automation') ? 'active' : '' ?>" href="<?= site_url('admin/financial-automation') ?>">
-            <i class="bi bi-lightning-charge"></i><span class="nav-label">Financial Automation</span>
+        <div class="nav-section-title">Investment Management</div>
+        <a class="side-link <?= $is('admin/investments') ? 'active' : '' ?>" href="<?= site_url('admin/investments') ?>">
+            <i class="bi bi-cash-stack"></i><span class="nav-label">Investment Reviews</span>
         </a>
 
         <div class="nav-section-title">System</div>
-        <a class="side-link <?= str_contains($uri, 'admin/reports') || str_contains($uri, 'coming-soon/reports') ? 'active' : '' ?>" href="<?= site_url('admin/reports') ?>">
-            <i class="bi bi-bar-chart"></i><span class="nav-label">Reports</span>
-        </a>
-        <a class="side-link <?= str_starts_with($uri, 'admin/financial-policies') ? 'active' : '' ?>" href="<?= site_url('admin/financial-policies') ?>">
-            <i class="bi bi-sliders"></i><span class="nav-label">Advanced: Financial Policies</span>
-        </a>
         <a class="side-link <?= str_starts_with($uri, 'admin/settings') || str_contains($uri, 'coming-soon/settings') ? 'active' : '' ?>" href="<?= site_url('admin/settings') ?>">
             <i class="bi bi-gear"></i><span class="nav-label">Settings</span>
         </a>

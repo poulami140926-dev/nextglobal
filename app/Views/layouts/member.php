@@ -51,65 +51,18 @@ $sv = $supportViewContext ?? null;
         </a>
         <?php endif; ?>
 
-        <div class="nav-section-title">Coins &amp; Payments</div>
-        <?php if (! $supportViewMode): ?>
-        <a class="side-link <?= $is('member/buy-coins') || $uri === 'member/purchases/buy' ? 'active' : '' ?>" href="<?= site_url('member/buy-coins') ?>">
-            <i class="bi bi-cart-plus"></i><span class="nav-label">Buy Coins</span>
+        <div class="nav-section-title">Investments</div>
+        <a class="side-link <?= $is($panelBase . '/investments') ? 'active' : '' ?>" href="<?= $panelUrl('investments') ?>">
+            <i class="bi bi-cash-stack"></i><span class="nav-label">My Investments</span>
         </a>
-        <?php endif; ?>
-        <a class="side-link <?= $is($panelBase . '/purchases') ? 'active' : '' ?>" href="<?= $panelUrl('purchases') ?>">
-            <i class="bi bi-receipt"></i><span class="nav-label">My Purchases</span>
-        </a>
-        <a class="side-link <?= $is($panelBase . '/deposits') ? 'active' : '' ?>" href="<?= $panelUrl('deposits') ?>">
-            <i class="bi bi-clock-history"></i><span class="nav-label">Payment History</span>
-        </a>
-        <a class="side-link <?= $is($panelBase . '/wallet') ? 'active' : '' ?>" href="<?= $panelUrl('wallet') ?>">
-            <i class="bi bi-coin"></i><span class="nav-label">My Wallet</span>
-        </a>
-        <a class="side-link ps-4 <?= $uri === $panelBase . '/mining' ? 'active' : '' ?>" href="<?= $panelUrl('mining') ?>">
-            <i class="bi bi-cpu"></i><span class="nav-label">Mining Wallet</span>
-        </a>
-        <a class="side-link ps-4 <?= $is($panelBase . '/mining/history') ? 'active' : '' ?>" href="<?= $panelUrl('mining/history') ?>">
-            <i class="bi bi-journal-text"></i><span class="nav-label">Mining History</span>
-        </a>
-        <a class="side-link <?= $is($panelBase . '/locking') ? 'active' : '' ?>" href="<?= $panelUrl('locking') ?>">
-            <i class="bi bi-lock"></i><span class="nav-label">Coin Locking</span>
-        </a>
-        <a class="side-link <?= $is($panelBase . '/principal-release') ? 'active' : '' ?>" href="<?= $panelUrl('principal-release') ?>">
-            <i class="bi bi-calendar2-week"></i><span class="nav-label">Principal Release</span>
-        </a>
-        <?php if (! $supportViewMode): ?>
-        <a class="side-link <?= $is('member/coin-selling') ? 'active' : '' ?>" href="<?= site_url('member/coin-selling') ?>">
-            <i class="bi bi-shop"></i><span class="nav-label">Coin Selling</span>
-        </a>
-        <?php endif; ?>
 
         <div class="nav-section-title">Team</div>
         <a class="side-link <?= $is($panelBase . '/referrals') && ! $is($panelBase . '/referrals/business') ? 'active' : '' ?>" href="<?= $panelUrl('referrals') ?>">
             <i class="bi bi-people"></i><span class="nav-label">My Referrals</span>
         </a>
-        <a class="side-link <?= $is($panelBase . '/referrals/business') ? 'active' : '' ?>" href="<?= $panelUrl('referrals/business') ?>">
-            <i class="bi bi-graph-up"></i><span class="nav-label">Business Volume</span>
-        </a>
         <a class="side-link <?= $is($panelBase . '/genealogy') ? 'active' : '' ?>" href="<?= $panelUrl('genealogy') ?>">
             <i class="bi bi-diagram-3"></i><span class="nav-label">Genealogy</span>
         </a>
-
-        <div class="nav-section-title">Earnings</div>
-        <a class="side-link <?= $is($panelBase . '/commissions') ? 'active' : '' ?>" href="<?= $panelUrl('commissions') ?>">
-            <i class="bi bi-layers"></i><span class="nav-label">Commission Simulation</span>
-        </a>
-        <?php if (! $supportViewMode): ?>
-        <a class="side-link <?= $is('member/p2p') ? 'active' : '' ?>" href="<?= site_url('member/p2p') ?>">
-            <i class="bi bi-arrow-left-right"></i><span class="nav-label">Mining P2P</span>
-        </a>
-        <a class="side-link <?= $is('member/commission-wallet') ? 'active' : '' ?>" href="<?= site_url('member/commission-wallet') ?>">
-            <i class="bi bi-wallet"></i><span class="nav-label">Commission Wallet</span>
-        </a>
-        <a class="side-link <?= $is('member/withdrawals') ? 'active' : '' ?>" href="<?= site_url('member/withdrawals') ?>">
-            <i class="bi bi-cash-coin"></i><span class="nav-label">Withdrawals</span>
-        </a>
-        <?php endif; ?>
 
         <div class="nav-section-title">Help</div>
         <a class="side-link <?= $is($panelBase . '/support') ? 'active' : '' ?>" href="<?= $panelUrl('support') ?>">

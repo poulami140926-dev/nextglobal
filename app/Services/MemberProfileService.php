@@ -6,7 +6,6 @@ namespace App\Services;
 
 use App\Models\MemberEmailChangeTokenModel;
 use App\Models\MemberProfileModel;
-use App\Models\MemberWalletChangeEventModel;
 use CodeIgniter\Shield\Models\UserModel;
 use Config\Platform;
 use InvalidArgumentException;
@@ -16,7 +15,6 @@ use RuntimeException;
  * Secure member self-service profile updates (non-financial fields only).
  *
  * Email identity changes require pending verification of the new address.
- * USDT wallet changes require reauthentication, BEP20 validation, and immutable audit.
  */
 class MemberProfileService
 {
@@ -24,7 +22,6 @@ class MemberProfileService
         private readonly MemberProfileModel $profiles = new MemberProfileModel(),
         private readonly UserModel $users = new UserModel(),
         private readonly MemberEmailChangeTokenModel $emailTokens = new MemberEmailChangeTokenModel(),
-        private readonly MemberWalletChangeEventModel $walletEvents = new MemberWalletChangeEventModel(),
         private readonly AuditLogger $audit = new AuditLogger(),
         private readonly ?Platform $config = null
     ) {
@@ -35,9 +32,7 @@ class MemberProfileService
      *   member_name?: string,
      *   mobile?: string,
      *   email?: string,
-     *   usdt_wallet?: string,
-     *   current_password?: string,
-     *   confirm_wallet_change?: string|bool
+     *   current_password?: string
      * } $input
      * @return array{
      *   profile: object,
@@ -71,8 +66,6 @@ class MemberProfileService
         $name   = trim((string) ($input['member_name'] ?? $profile->member_name));
         $mobile = trim((string) ($input['mobile'] ?? $profile->mobile));
         $email  = strtolower(trim((string) ($input['email'] ?? (string) $user->getEmail())));
-        $wallet = trim((string) ($input['usdt_wallet'] ?? $profile->usdt_wallet));
-
         if ($name === '' || mb_strlen($name) < 2 || mb_strlen($name) > 120) {
             throw new InvalidArgumentException('Full name must be between 2 and 120 characters.');
         }
@@ -82,10 +75,6 @@ class MemberProfileService
         if ($email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255) {
             throw new InvalidArgumentException('Enter a valid email address.');
         }
-        if ($wallet === '' || strlen($wallet) > 255) {
-            throw new InvalidArgumentException('USDT wallet address is required.');
-        }
-
         $dupMobile = $this->profiles
             ->where('mobile', $mobile)
             ->where('user_id !=', $memberUserId)
@@ -101,19 +90,6 @@ class MemberProfileService
             $recent = $this->emailTokens->countRecentForUser($memberUserId, 3600);
             if ($recent >= (int) $config->emailChangeMaxPerHour) {
                 throw new InvalidArgumentException('Too many email change requests. Try again later.');
-            }
-        }
-
-        $currentWallet = trim((string) $profile->usdt_wallet);
-        $walletChanging = strcasecmp($wallet, $currentWallet) !== 0;
-        if ($walletChanging) {
-            $confirmed = filter_var($input['confirm_wallet_change'] ?? false, FILTER_VALIDATE_BOOLEAN)
-                || in_array(strtolower((string) ($input['confirm_wallet_change'] ?? '')), ['1', 'on', 'yes', 'true'], true);
-            if (! $confirmed) {
-                throw new InvalidArgumentException('Confirm the USDT wallet change to continue.');
-            }
-            if (! preg_match($config->bep20Pattern, $wallet)) {
-                throw new InvalidArgumentException('USDT wallet must be a valid BEP20 address (0x + 40 hex characters).');
             }
         }
 
@@ -135,28 +111,6 @@ class MemberProfileService
         $db->transBegin();
 
         try {
-            if ($walletChanging) {
-                $cooldownUntil = date('Y-m-d H:i:s', time() + ((int) $config->walletChangeCooldownDays * 86400));
-                $profileUpdate['usdt_wallet']               = $wallet;
-                $profileUpdate['usdt_wallet_changed_at']    = date('Y-m-d H:i:s');
-                $profileUpdate['usdt_wallet_cooldown_until'] = $cooldownUntil;
-                $changed[] = 'usdt_wallet';
-
-                $eventId = $this->walletEvents->insert([
-                    'user_id'         => $memberUserId,
-                    'member_id'       => (string) $profile->member_id,
-                    'previous_wallet' => $currentWallet,
-                    'new_wallet'      => $wallet,
-                    'cooldown_until'  => $cooldownUntil,
-                    'ip_address'      => $ip !== null && $ip !== '' ? substr($ip, 0, 45) : null,
-                    'user_agent'      => $userAgent !== null && $userAgent !== '' ? substr($userAgent, 0, 255) : null,
-                    'created_at'      => date('Y-m-d H:i:s'),
-                ], true);
-                if ($eventId === false) {
-                    throw new RuntimeException('Unable to record wallet change audit.');
-                }
-            }
-
             if ($emailChanging) {
                 $this->emailTokens->cancelOpenForUser($memberUserId);
                 $plain = bin2hex(random_bytes(32));
@@ -202,11 +156,6 @@ class MemberProfileService
                 'changed'       => $changed,
                 'pending_email' => $pendingEmail,
             ]);
-            if ($walletChanging) {
-                $this->audit->log('member.wallet_changed', $memberUserId, 'member_profile', (string) $profile->member_id, [
-                    'cooldown_days' => (int) $config->walletChangeCooldownDays,
-                ]);
-            }
             if ($emailChanging) {
                 $this->audit->log('member.email_change_requested', $memberUserId, 'member_profile', (string) $profile->member_id, [
                     'new_email' => $email,
@@ -308,20 +257,6 @@ class MemberProfileService
         $this->emailTokens->cancelOpenForUser($memberUserId);
         $this->profiles->update((int) $profile->id, ['pending_email' => null]);
         $this->audit->log('member.email_change_cancelled', $memberUserId, 'member_profile', (string) $profile->member_id);
-    }
-
-    /**
-     * Destination cooldown for future withdrawal activation (not enforced for live payouts yet).
-     */
-    public function walletCooldownUntil(int $memberUserId): ?string
-    {
-        $profile = $this->profiles->findByUserId($memberUserId);
-        if ($profile === null) {
-            return null;
-        }
-        $until = $profile->usdt_wallet_cooldown_until ?? null;
-
-        return $until !== null && $until !== '' ? (string) $until : null;
     }
 
     private function assertEmailAvailable(string $email, int $exceptUserId): void

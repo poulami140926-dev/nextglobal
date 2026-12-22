@@ -3,7 +3,6 @@
 namespace Config;
 
 use App\Filters\AdminFilter;
-use App\Filters\ClientDemoFilter;
 use App\Filters\GuestFilter;
 use App\Filters\MemberFilter;
 use App\Filters\SupportViewFilter;
@@ -44,13 +43,11 @@ class Filters extends BaseFilters
         'member'        => MemberFilter::class,
         'guest'         => GuestFilter::class,
         'supportView'   => SupportViewFilter::class,
-        'clientDemo'    => ClientDemoFilter::class,
     ];
 
     public array $required = [
         'before' => [
             'forcehttps',
-            'clientDemo',
             'pagecache',
         ],
         'after' => ENVIRONMENT === 'production'

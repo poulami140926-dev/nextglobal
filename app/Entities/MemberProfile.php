@@ -37,7 +37,6 @@ class MemberProfile extends Entity
         $fields = [
             $this->member_name,
             $this->mobile,
-            $this->usdt_wallet,
         ];
 
         $filled = 0;

@@ -8,11 +8,11 @@ $copy    = [
     ],
     'admin' => [
         'title' => 'Admin Access',
-        'text'  => 'Secure administrator console for inventory, pricing, and member management.',
+        'text'  => 'Secure administrator access for USD investment reviews and member management.',
     ],
     'register' => [
         'title' => 'Join NEXBIT GLOBAL',
-        'text'  => 'Create your free membership. Accounts stay inactive until the first approved coin purchase.',
+        'text'  => 'Create your account. It becomes active after an investment request is approved.',
     ],
     'forgot' => [
         'title' => 'Reset Access',

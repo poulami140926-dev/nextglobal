@@ -50,7 +50,6 @@ class RegisterController extends BaseController
             'sponsor_id'  => (string) $this->request->getPost('sponsor_id'),
             'mobile'      => (string) $this->request->getPost('mobile'),
             'email'       => strtolower(trim((string) $this->request->getPost('email'))),
-            'usdt_wallet' => (string) $this->request->getPost('usdt_wallet'),
             'password'    => (string) $this->request->getPost('password'),
         ];
 
@@ -72,10 +71,10 @@ class RegisterController extends BaseController
             }
 
             return redirect()->to(site_url('login'))
-                ->with('success', 'Registration successful. Verify your email before signing in. Your Member ID is ' . $result['member_id'] . '. Your account remains inactive until the first approved coin purchase.');
+                ->with('success', 'Registration successful. Verify your email before signing in. Your Member ID is ' . $result['member_id'] . '. Your account becomes active after an approved investment.');
         }
 
         return redirect()->to(site_url('login'))
-            ->with('success', 'Registration successful. Your Member ID is ' . $result['member_id'] . '. You can sign in now. Business activation still requires the first approved coin purchase.');
+            ->with('success', 'Registration successful. Your Member ID is ' . $result['member_id'] . '. You can sign in now. Your account becomes active after an approved investment.');
     }
 }

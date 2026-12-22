@@ -45,10 +45,6 @@ class Validation extends BaseConfig
             'label' => 'Email Address',
             'rules' => 'required|valid_email|max_length[255]',
         ],
-        'usdt_wallet' => [
-            'label' => 'USDT Wallet Address',
-            'rules' => 'required|max_length[255]',
-        ],
         'password' => [
             'label' => 'Password',
             'rules' => 'required|min_length[8]|max_length[72]',
@@ -56,6 +52,24 @@ class Validation extends BaseConfig
         'password_confirm' => [
             'label' => 'Confirm Password',
             'rules' => 'required|matches[password]',
+        ],
+    ];
+
+    public array $investmentSubmission = [
+        'amount_usd' => [
+            'label' => 'Investment Amount (USD)',
+            'rules' => 'required|max_length[19]',
+        ],
+        'transaction_reference' => [
+            'label' => 'Payment Transaction Reference',
+            'rules' => 'required|min_length[3]|max_length[128]',
+        ],
+    ];
+
+    public array $investmentRejection = [
+        'review_note' => [
+            'label' => 'Rejection Reason',
+            'rules' => 'required|min_length[3]|max_length[500]',
         ],
     ];
 
@@ -71,10 +85,6 @@ class Validation extends BaseConfig
         'email' => [
             'label' => 'Email Address',
             'rules' => 'required|valid_email|max_length[255]',
-        ],
-        'usdt_wallet' => [
-            'label' => 'USDT Wallet Address',
-            'rules' => 'required|max_length[255]|regex_match[/^0x[a-fA-F0-9]{40}$/]',
         ],
         'current_password' => [
             'label' => 'Current Password',

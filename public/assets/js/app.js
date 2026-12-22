@@ -195,19 +195,16 @@
 
   if (document.body.dataset.clientDemo === 'true') {
     const availableLinks = new Set([
-      '/admin/dashboard',
-      '/admin/members',
-      '/admin/members/create',
-      '/admin/logout',
       '/member/dashboard',
+      '/investments',
       '/member/profile',
       '/logout',
     ]);
 
     document.querySelectorAll('.sidebar .side-link[href]').forEach((link) => {
       const target = new URL(link.href, window.location.origin).pathname.replace(/\/$/, '');
-      if ([...availableLinks].some((path) => target.endsWith(path))
-        || /\/admin\/members\/[^/]+$/.test(target)) {
+      if (/\/admin(?:\/|$)/.test(target)
+        || [...availableLinks].some((path) => target.endsWith(path))) {
         return;
       }
 

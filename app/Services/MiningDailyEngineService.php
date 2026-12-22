@@ -297,6 +297,8 @@ class MiningDailyEngineService
      */
     public function postDay(string $businessDate, int $limit = 200, ?int $actorUserId = null, bool $continueOnError = false): array
     {
+        throw new RuntimeException('Mining posting is disabled in USD investment-only mode.');
+
         if (! $this->wallets->postingEnabled()) {
             throw new RuntimeException('Mining posting is disabled (kill-switch).');
         }
