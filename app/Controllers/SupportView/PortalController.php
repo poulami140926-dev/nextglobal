@@ -96,6 +96,7 @@ class PortalController extends BaseController
     {
         $userId = (int) $this->ctx()['target_user_id'];
         $model  = model(InvestmentRequestModel::class);
+        $paymentSettings = service('investmentPaymentSettingsService')->current();
 
         return $this->render('member/investments/index', [
             'title'          => 'Investments',
@@ -104,6 +105,8 @@ class PortalController extends BaseController
             'rows'           => $model->forMember($userId, 20),
             'pager'          => $model->pager,
             'supportReadOnly'=> true,
+            'paymentSettings' => $paymentSettings,
+            'paymentQrUrl'    => service('investmentPaymentSettingsService')->qrUrl($paymentSettings['qr_stored_name']),
         ]);
     }
 

@@ -168,14 +168,24 @@ final class ReferralGenealogyTest extends CIUnitTestCase
         $this->activate($l2);
         $l3 = $this->registerUnder($l2['member_id'], 'l3a');
 
-        $counts = service('referralTeamService')->countsForSponsor($s['user_id'], 3);
+        $parent = $l3;
+        for ($level = 4; $level <= 10; $level++) {
+            $parent = $this->registerUnder($parent['member_id'], 'l' . $level . 'a');
+        }
+
+        $counts = service('referralTeamService')->countsForSponsor($s['user_id'], 10);
         $this->assertSame(1, $counts['levels'][1]['total']);
         $this->assertSame(1, $counts['levels'][2]['total']);
         $this->assertSame(1, $counts['levels'][3]['total']);
-        $this->assertSame(3, $counts['total']);
+        $this->assertSame(1, $counts['levels'][10]['total']);
+        $this->assertSame(10, $counts['total']);
+
+        $tree = service('referralTeamService')->subtree($s['user_id'], 10, 300);
+        $this->assertSame(10, $tree['max_depth']);
+        $this->assertContains(10, array_column($tree['nodes'], 'level'));
 
         $ids = service('referralTeamService')->collectDownlineUserIds($s['user_id']);
-        $this->assertCount(3, $ids);
+        $this->assertCount(10, $ids);
         $this->assertCount(3, array_unique($ids));
     }
 

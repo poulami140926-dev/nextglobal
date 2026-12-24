@@ -49,6 +49,9 @@ $is = static function (string $prefix) use ($uri): bool {
         <a class="side-link <?= $is('admin/investments') ? 'active' : '' ?>" href="<?= site_url('admin/investments') ?>">
             <i class="bi bi-cash-stack"></i><span class="nav-label">Investment Reviews</span>
         </a>
+        <a class="side-link <?= $is('admin/investment-payment-settings') ? 'active' : '' ?>" href="<?= site_url('admin/investment-payment-settings') ?>">
+            <i class="bi bi-qr-code"></i><span class="nav-label">Investment Payment</span>
+        </a>
 
         <div class="nav-section-title">System</div>
         <a class="side-link <?= str_starts_with($uri, 'admin/settings') || str_contains($uri, 'coming-soon/settings') ? 'active' : '' ?>" href="<?= site_url('admin/settings') ?>">

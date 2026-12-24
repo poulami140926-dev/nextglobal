@@ -4,6 +4,12 @@
 <?php
 $walletBalances = $walletBalances ?? ['daily_earnings' => '0.00000000', 'sponsor_commissions' => '0.00000000'];
 $walletRows = $walletRows ?? [];
+$paymentSettings = $paymentSettings ?? ['tron_usdt_address' => '', 'qr_stored_name' => null, 'qr_mime' => null];
+$paymentQrUrl = $paymentQrUrl ?? null;
+$withdrawalWindowOpen = service('investmentRewardService')->withdrawalWindowIsOpen();
+$withdrawalWindowMessage = $withdrawalWindowOpen
+    ? 'Investment wallet withdrawals are open today.'
+    : 'Investment wallet withdrawals are available only from the 1st through the 3rd day of each month.';
 ?>
 
 <?php if (! $readOnly): ?>
@@ -45,9 +51,37 @@ $walletRows = $walletRows ?? [];
 </div>
 
 <?php if (! $readOnly): ?>
+    <div class="card-premium mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="h5 mb-1">Withdraw Investment Earnings</h2>
+            <p class="small text-secondary mb-0"><?= esc($withdrawalWindowMessage) ?></p>
+        </div>
+        <a class="btn btn-outline-gold" href="<?= site_url('member/investments/withdraw') ?>">Open Withdrawal Page</a>
+    </div>
+<?php endif; ?>
+
+<?php if (! $readOnly): ?>
     <div class="card-premium mb-4">
         <h1 class="h5 mb-2">Submit an Investment</h1>
         <p class="text-secondary">Minimum amount: <strong>$100.00 USD</strong>. Enter the payment transaction reference. After approval, your original principal accrues a simple 8% monthly for up to 25 months, divided into daily amounts by each calendar month's day count. Your direct sponsor receives a one-time 5% commission.</p>
+        <?php if (! empty($paymentSettings['tron_usdt_address']) || ! empty($paymentQrUrl)): ?>
+            <div class="alert alert-info d-flex flex-wrap gap-3 align-items-center">
+                <?php if (! empty($paymentQrUrl)): ?>
+                    <img src="<?= esc($paymentQrUrl) ?>" alt="USDT payment QR"
+                         style="width:160px;height:160px;object-fit:contain;background:#fff;padding:.5rem;border-radius:.5rem;">
+                <?php endif; ?>
+                <div>
+                    <strong>Pay USDT via TRON (TRC20)</strong>
+                    <?php if (! empty($paymentSettings['tron_usdt_address'])): ?>
+                        <div class="mt-2">Receiving address:</div>
+                        <code class="user-select-all"><?= esc($paymentSettings['tron_usdt_address']) ?></code>
+                    <?php endif; ?>
+                    <div class="small mt-2">Send only USDT on the TRON (TRC20) network, then enter the transaction ID below.</div>
+                </div>
+            </div>
+        <?php else: ?>
+            <div class="alert alert-warning">Investment payment instructions are not configured. Contact support before sending payment.</div>
+        <?php endif; ?>
         <form method="post" action="<?= site_url('member/investments') ?>" class="row g-3">
             <?= csrf_field() ?>
             <div class="col-md-4">
@@ -56,15 +90,16 @@ $walletRows = $walletRows ?? [];
                        value="<?= esc(old('amount_usd')) ?>" required>
             </div>
             <div class="col-md-8">
-                <label class="form-label" for="transaction_reference">Payment Transaction Reference</label>
+                <label class="form-label" for="transaction_reference">USDT Transaction ID / TxID</label>
                 <input class="form-control" id="transaction_reference" name="transaction_reference" type="text"
                        maxlength="128" value="<?= esc(old('transaction_reference')) ?>" required>
+                <div class="form-text">Paste the transaction ID/hash shown by your wallet after the transfer.</div>
             </div>
             <div class="col-12">
                 <button class="btn btn-gold" type="submit">Submit for Review</button>
             </div>
         </form>
-        <div class="small text-secondary mt-3">Wallet balances are tracked separately and are not currently withdrawable.</div>
+        <div class="small text-secondary mt-3"><?= esc($withdrawalWindowMessage) ?> Wallet balances are tracked separately.</div>
     </div>
 <?php endif; ?>
 
@@ -119,7 +154,11 @@ $walletRows = $walletRows ?? [];
                 <?php foreach ($walletRows as $entry): ?>
                     <tr>
                         <td><?= esc((string) ($entry['accrual_date'] ?? $entry['created_at'])) ?></td>
-                        <td><?= esc($entry['reward_type'] === 'daily_earning' ? 'Daily investment earning' : 'Direct sponsor commission') ?></td>
+                        <td><?= esc(match ($entry['reward_type']) {
+                            'daily_earning' => 'Daily investment earning',
+                            'investment_wallet_withdrawal' => 'Investment wallet withdrawal',
+                            default => 'Direct sponsor commission',
+                        }) ?></td>
                         <td><code><?= esc((string) $entry['investment_ref']) ?></code></td>
                         <td>$<?= esc(number_format((float) $entry['amount_usd'], 8)) ?></td>
                     </tr>

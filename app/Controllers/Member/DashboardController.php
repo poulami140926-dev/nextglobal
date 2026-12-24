@@ -24,6 +24,7 @@ class DashboardController extends BaseController
             'profile' => $profile,
             'summary' => service('investmentService')->memberSummary($userId),
             'rows'    => $model->forMember($userId, 5),
+            'team'    => service('referralTeamService')->countsForSponsor($userId, 10),
         ]);
     }
 }

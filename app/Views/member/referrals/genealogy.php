@@ -11,7 +11,7 @@
             <div>
                 <label class="form-label mb-0" for="depth">Tree depth</label>
                 <select class="form-select form-select-sm" id="depth" name="depth" onchange="this.form.submit()">
-                    <?php foreach ([1, 2, 3, 4, 5] as $d): ?>
+                    <?php foreach (range(1, 10) as $d): ?>
                         <option value="<?= $d ?>" <?= (int) $depth === $d ? 'selected' : '' ?>><?= $d ?></option>
                     <?php endforeach; ?>
                 </select>

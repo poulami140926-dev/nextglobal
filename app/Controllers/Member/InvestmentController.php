@@ -15,6 +15,7 @@ class InvestmentController extends BaseController
         $userId = (int) auth()->id();
         $model = model(\App\Models\InvestmentRequestModel::class);
         $ledger = model(InvestmentRewardLedgerModel::class);
+        $paymentSettings = service('investmentPaymentSettingsService')->current();
 
         return view('member/investments/index', [
             'title'          => 'Investments',
@@ -24,7 +25,38 @@ class InvestmentController extends BaseController
             'walletRows'     => $ledger->forMember($userId, 25),
             'rows'           => $model->forMember($userId, 20),
             'pager'           => $model->pager,
+            'paymentSettings' => $paymentSettings,
+            'paymentQrUrl'    => service('investmentPaymentSettingsService')->qrUrl($paymentSettings['qr_stored_name']),
         ]);
+    }
+
+    public function withdrawalPage()
+    {
+        $userId = (int) auth()->id();
+        $ledger = model(InvestmentRewardLedgerModel::class);
+        $rewards = service('investmentRewardService');
+
+        return view('member/investments/withdrawal', [
+            'title'               => 'Withdraw Investment Earnings',
+            'profile'             => model(\App\Models\MemberProfileModel::class)->findByUserId($userId),
+            'availableBalance'    => $ledger->walletBalances($userId)['daily_earnings'],
+            'withdrawalWindowOpen'=> $rewards->withdrawalWindowIsOpen(),
+        ]);
+    }
+
+    public function withdraw()
+    {
+        try {
+            $result = service('investmentRewardService')->withdrawWallet(
+                (int) auth()->id(),
+                (string) $this->request->getPost('amount_usd')
+            );
+        } catch (InvalidArgumentException|\RuntimeException $e) {
+            return redirect()->to(site_url('member/investments'))->with('error', $e->getMessage());
+        }
+
+        return redirect()->to(site_url('member/investments'))
+            ->with('success', '$' . $result['amount_usd'] . ' withdrawn from the investment wallet.');
     }
 
     public function submit()

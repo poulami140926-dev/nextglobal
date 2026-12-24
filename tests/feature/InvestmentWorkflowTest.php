@@ -98,18 +98,62 @@ final class InvestmentWorkflowTest extends CIUnitTestCase
         $this->assertSame('8.00', $schedule['monthly_rate_percent']);
         $this->assertSame(25, (int) $schedule['term_months']);
 
-        $firstAccrual = service('investmentRewardService')->accrueThrough((string) $schedule['start_date']);
-        $this->assertSame(1, $firstAccrual['entries_created']);
-        $secondAccrual = service('investmentRewardService')->accrueThrough((string) $schedule['start_date']);
-        $this->assertSame(0, $secondAccrual['entries_created']);
-        $this->assertSame(1, $ledger->where('member_user_id', $this->memberUserId)
+        $this->assertSame(0, $ledger->where('member_user_id', $this->memberUserId)
             ->where('reward_type', 'daily_earning')
             ->countAllResults());
+
+        $firstAccrualDate = (new \DateTimeImmutable((string) $schedule['start_date']))->modify('+1 day')->format('Y-m-d');
+        $firstAccrual = service('investmentRewardService')->accrueThrough($firstAccrualDate);
+        $this->assertSame(1, $firstAccrual['entries_created']);
+        $repeatAccrual = service('investmentRewardService')->accrueThrough($firstAccrualDate);
+        $this->assertSame(0, $repeatAccrual['entries_created']);
 
         $this->assertSame(
             0,
             db_connect()->table('coin_purchase_requests')->where('member_user_id', $this->memberUserId)->countAllResults()
         );
+    }
+
+    public function testInvestmentWithdrawalWindowIsOnlyDaysOneThroughThree(): void
+    {
+        $rewards = service('investmentRewardService');
+
+        $this->assertTrue($rewards->withdrawalWindowIsOpen(new \DateTimeImmutable('2026-12-01')));
+        $this->assertTrue($rewards->withdrawalWindowIsOpen(new \DateTimeImmutable('2026-12-03')));
+        $this->assertFalse($rewards->withdrawalWindowIsOpen(new \DateTimeImmutable('2026-12-04')));
+        $this->assertFalse($rewards->withdrawalWindowIsOpen(new \DateTimeImmutable('2026-12-31')));
+
+        $this->expectException(\RuntimeException::class);
+        $rewards->withdrawWallet(
+            $this->memberUserId,
+            '1.00',
+            new \DateTimeImmutable('2026-12-04')
+        );
+    }
+
+    public function testInvestmentWithdrawalHasItsOwnMemberPage(): void
+    {
+        $user = model(UserModel::class)->findById($this->memberUserId);
+        $this->assertNotNull($user);
+        auth()->login($user);
+
+        $response = $this->get('member/investments/withdraw');
+
+        $response->assertOK();
+        $response->assertSee('Withdraw Earnings');
+        $response->assertSee('member/investments/withdraw', false);
+    }
+
+    public function testInvestmentPaymentSettingsStoreTronAddress(): void
+    {
+        $settings = service('investmentPaymentSettingsService')->save(
+            'TRX address in provider format',
+            null,
+            false,
+            $this->adminUserId
+        );
+
+        $this->assertSame('TRX address in provider format', $settings['tron_usdt_address']);
     }
 
     public function testPaymentTransactionReferenceCannotBeReused(): void

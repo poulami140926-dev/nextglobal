@@ -12,6 +12,9 @@ class AdminFilter implements FilterInterface
 {
     public function before(RequestInterface $request, $arguments = null)
     {
+        $dual = service('dualSessionService');
+        $dual->switchToRole('admin');
+
         if (! auth()->loggedIn()) {
             return redirect()->to(site_url('admin/login'))->with('error', 'Please sign in to continue.');
         }

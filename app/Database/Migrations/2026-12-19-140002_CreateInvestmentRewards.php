@@ -80,7 +80,7 @@ class CreateInvestmentRewards extends Migration
             ],
             'reward_type' => [
                 'type'       => 'ENUM',
-                'constraint' => ['daily_earning', 'direct_sponsor_commission'],
+                'constraint' => ['daily_earning', 'direct_sponsor_commission', 'investment_wallet_withdrawal'],
             ],
             'amount_usd' => [
                 'type'       => 'DECIMAL',

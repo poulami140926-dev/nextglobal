@@ -52,9 +52,14 @@ $sv = $supportViewContext ?? null;
         <?php endif; ?>
 
         <div class="nav-section-title">Investments</div>
-        <a class="side-link <?= $is($panelBase . '/investments') ? 'active' : '' ?>" href="<?= $panelUrl('investments') ?>">
+        <a class="side-link <?= $uri === $panelBase . '/investments' ? 'active' : '' ?>" href="<?= $panelUrl('investments') ?>">
             <i class="bi bi-cash-stack"></i><span class="nav-label">My Investments</span>
         </a>
+        <?php if (! $supportViewMode): ?>
+        <a class="side-link <?= $uri === 'member/investments/withdraw' ? 'active' : '' ?>" href="<?= site_url('member/investments/withdraw') ?>">
+            <i class="bi bi-box-arrow-up"></i><span class="nav-label">Withdraw Earnings</span>
+        </a>
+        <?php endif; ?>
 
         <div class="nav-section-title">Team </div>
         <a class="side-link <?= $is($panelBase . '/referrals') && ! $is($panelBase . '/referrals/business') ? 'active' : '' ?>" href="<?= $panelUrl('referrals') ?>">

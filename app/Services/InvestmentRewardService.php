@@ -9,6 +9,7 @@ use App\Models\InvestmentRewardLedgerModel;
 use App\Models\SponsorRelationshipModel;
 use DateTimeImmutable;
 use RuntimeException;
+use InvalidArgumentException;
 
 class InvestmentRewardService
 {
@@ -21,6 +22,74 @@ class InvestmentRewardService
         private readonly SponsorRelationshipModel $sponsors = new SponsorRelationshipModel(),
         private readonly AuditLogger $audit = new AuditLogger()
     ) {
+    }
+
+    public function withdrawalWindowIsOpen(?DateTimeImmutable $now = null): bool
+    {
+        $now ??= new DateTimeImmutable('now');
+        $day = (int) $now->format('j');
+
+        return $day >= 1 && $day <= 3;
+    }
+
+    public function assertWithdrawalWindowIsOpen(?DateTimeImmutable $now = null): void
+    {
+        if (! $this->withdrawalWindowIsOpen($now)) {
+            throw new RuntimeException('Investment wallet withdrawals are available only from the 1st through the 3rd day of each month.');
+        }
+    }
+
+    /**
+     * @return array{amount_usd: string, entry_key: string}
+     */
+    public function withdrawWallet(int $memberUserId, string $amountUsd, ?DateTimeImmutable $now = null): array
+    {
+        $this->assertWithdrawalWindowIsOpen($now);
+
+        if ($memberUserId <= 0) {
+            throw new InvalidArgumentException('A valid member account is required.');
+        }
+
+        $amount = MoneyMath::normalize($amountUsd, 8);
+        if (! MoneyMath::isPositive($amount, 8)) {
+            throw new InvalidArgumentException('Withdrawal amount must be greater than zero.');
+        }
+
+        $balances = $this->ledger->walletBalances($memberUserId);
+        $available = (string) $balances['daily_earnings'];
+        if (MoneyMath::compare($amount, $available, 8) > 0) {
+            throw new InvalidArgumentException('Withdrawal amount exceeds your available investment wallet balance.');
+        }
+
+        $investment = db_connect()->table('investment_requests')
+            ->where('member_user_id', $memberUserId)
+            ->where('status', 'approved')
+            ->orderBy('id', 'DESC')
+            ->get()
+            ->getRowArray();
+        if ($investment === null) {
+            throw new RuntimeException('No approved investment is available for this withdrawal.');
+        }
+
+        $withdrawAt = $now ?? new DateTimeImmutable('now');
+        $entryKey = 'withdrawal-' . bin2hex(random_bytes(12));
+        $this->credit([
+            'entry_key'             => $entryKey,
+            'investment_request_id' => (int) $investment['id'],
+            'schedule_id'           => null,
+            'member_user_id'        => $memberUserId,
+            'reward_type'           => 'investment_wallet_withdrawal',
+            'amount_usd'            => '-' . $amount,
+            'rate_percent'          => '0.00',
+            'accrual_date'          => $withdrawAt->format('Y-m-d'),
+            'created_at'            => $withdrawAt->format('Y-m-d H:i:s'),
+        ]);
+
+        $this->audit->log('investment.wallet_withdrawal', $memberUserId, 'investment_request', (string) $investment['investment_ref'], [
+            'amount_usd' => $amount,
+        ]);
+
+        return ['amount_usd' => $amount, 'entry_key' => $entryKey];
     }
 
     /**
@@ -121,7 +190,7 @@ class InvestmentRewardService
                 $day = DateTimeImmutable::createFromFormat(
                     '!Y-m-d',
                     $lastDate === null
-                        ? (string) $schedule['start_date']
+                        ? (new DateTimeImmutable((string) $schedule['start_date']))->modify('+1 day')->format('Y-m-d')
                         : (new DateTimeImmutable($lastDate))->modify('+1 day')->format('Y-m-d')
                 );
                 $endDate = DateTimeImmutable::createFromFormat('!Y-m-d', (string) $schedule['end_date']);

@@ -19,6 +19,9 @@ class AuthController extends BaseController
 
     public function attempt()
     {
+        $dual = service('dualSessionService');
+        $dual->prepareForNewLogin();
+
         $rules = config('Validation')->adminLogin;
 
         if (! $this->validate($rules)) {
@@ -76,9 +79,11 @@ class AuthController extends BaseController
 
         // Finance-only users land on finance overview; platform admins keep dashboard.
         if (! $user->inGroup('admin') && $financeAccess) {
+            $dual->rememberRole('admin', (int) $user->id);
             return redirect()->to(site_url('admin/finance'));
         }
 
+        $dual->rememberRole('admin', (int) $user->id);
         return redirect()->to(site_url('admin/dashboard'));
     }
 
@@ -88,7 +93,11 @@ class AuthController extends BaseController
         if ($adminId > 0) {
             service('impersonationService')->revokeAllForAdmin($adminId, 'admin_logout');
         }
-        auth()->logout();
+        $otherRole = service('dualSessionService')->forgetRole('admin');
+        if ($otherRole === 'member') {
+            return redirect()->to(site_url('member/dashboard'))
+                ->with('success', 'Admin session signed out. Member session restored.');
+        }
 
         return redirect()->to(site_url('admin/login'))->with('success', 'You have been signed out.');
     }

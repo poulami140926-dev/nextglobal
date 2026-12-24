@@ -58,6 +58,7 @@ $routes->group('support-view', ['filter' => 'supportView'], static function (Rou
 });
 
 $routes->get('media/platform-logo', 'Media\PlatformLogoController::show');
+$routes->get('media/investment-payment-qr', 'Media\InvestmentPaymentQrController::show');
 
 $routes->group('admin', ['filter' => 'admin'], static function (RouteCollection $routes): void {
     $routes->get('dashboard', 'Admin\DashboardController::index');
@@ -80,6 +81,8 @@ $routes->group('admin', ['filter' => 'admin'], static function (RouteCollection 
     $routes->get('investments', 'Admin\InvestmentController::index');
     $routes->post('investments/(:segment)/approve', 'Admin\InvestmentController::approve/$1');
     $routes->post('investments/(:segment)/reject', 'Admin\InvestmentController::reject/$1');
+    $routes->get('investment-payment-settings', 'Admin\InvestmentPaymentSettingsController::index');
+    $routes->post('investment-payment-settings', 'Admin\InvestmentPaymentSettingsController::save');
 
     $routes->get('referrals', 'Admin\ReferralController::index');
     $routes->get('genealogy', 'Admin\ReferralController::genealogy');
@@ -104,7 +107,9 @@ $routes->group('member', ['filter' => 'member'], static function (RouteCollectio
     $routes->post('security/password', 'Member\SecurityController::updatePassword');
 
     $routes->get('investments', 'Member\InvestmentController::index');
+    $routes->get('investments/withdraw', 'Member\InvestmentController::withdrawalPage');
     $routes->post('investments', 'Member\InvestmentController::submit');
+    $routes->post('investments/withdraw', 'Member\InvestmentController::withdraw');
 
     $routes->get('referrals', 'Member\ReferralController::index');
     $routes->get('genealogy', 'Member\ReferralController::genealogy');
@@ -120,4 +125,30 @@ $routes->group('member', ['filter' => 'member'], static function (RouteCollectio
         return redirect()->to(site_url('member/investments'))
             ->with('warning', 'Coin-based features are no longer available. Use direct USD investments instead.');
     });
+});
+
+
+$routes->get('run-migrations/(:segment)', static function ($key) {
+    // Change this secret key to your own strong random key.
+    $secretKey = 'poulami2026###';
+
+    if (! hash_equals($secretKey, $key)) {
+        return service('response')
+            ->setStatusCode(403)
+            ->setBody('Access denied.');
+    }
+
+    try {
+        $migrate = \Config\Services::migrations();
+
+        $migrate->latest();
+
+        return 'SUCCESS: Database migrations completed successfully.';
+    } catch (\Throwable $e) {
+        log_message('error', 'Migration error: ' . $e->getMessage());
+
+        return service('response')
+            ->setStatusCode(500)
+            ->setBody('Migration failed. Check application logs.');
+    }
 });

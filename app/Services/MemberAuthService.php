@@ -23,6 +23,9 @@ class MemberAuthService
      */
     public function attempt(string $memberId, string $password, bool $remember = false): array
     {
+        $dual = service('dualSessionService');
+        $dual->prepareForNewLogin();
+
         $profile = $this->profiles->findByMemberId(trim($memberId));
 
         if ($profile === null) {
@@ -67,6 +70,8 @@ class MemberAuthService
                 'message' => 'Invalid Member ID or password.',
             ];
         }
+
+        $dual->rememberRole('member', (int) $result->extraInfo()->id);
 
         return [
             'success' => true,

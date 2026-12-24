@@ -45,7 +45,7 @@ Coin purchases, coin balances, inventory, pricing, locking, mining, legacy payou
 4. Create the MySQL database.
 5. Run `php spark migrate --all`.
 6. Configure local authentication/bootstrap data using documented project commands.
-7. Schedule `php spark investment:accrue-daily` to run once daily (for example, with Windows Task Scheduler).
+7. Install the automatic daily investment earnings task by running `powershell -ExecutionPolicy Bypass -File scripts\install-investment-accrual-task.ps1`. It runs `investment:accrue-daily` at 12:05 AM daily. If rescheduled or run manually, `php spark investment:accrue-daily --date YYYY-MM-DD` may be used to catch up missed dates.
 8. Start the application using `php spark serve`.
 
 ## Automated Testing

@@ -27,6 +27,9 @@
                 </div>
                 <button class="btn btn-gold w-100" type="submit">Enter Admin Panel</button>
             </form>
+                <div class="mt-4 small">
+                    Member account? <a href="<?= site_url('login') ?>">Open Member Login</a>
+                </div>
         </div>
     </div>
 </div>

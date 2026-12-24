@@ -43,7 +43,11 @@ class LoginController extends BaseController
         if ($userId > 0 && auth()->user()?->can('admin.members.impersonate')) {
             service('impersonationService')->revokeAllForAdmin($userId, 'admin_logout');
         }
-        auth()->logout();
+        $otherRole = service('dualSessionService')->forgetRole('member');
+        if ($otherRole === 'admin') {
+            return redirect()->to(site_url('admin/dashboard'))
+                ->with('success', 'Member session signed out. Admin session restored.');
+        }
 
         return redirect()->to(site_url('login'))->with('success', 'You have been signed out.');
     }

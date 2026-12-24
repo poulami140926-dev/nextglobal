@@ -56,6 +56,8 @@ use App\Services\CommissionWithdrawalSettingsService;
 use App\Services\MemberKycService;
 use App\Services\InvestmentService;
 use App\Services\InvestmentRewardService;
+use App\Services\InvestmentPaymentSettingsService;
+use App\Services\DualSessionService;
 use App\Services\ReferralBusinessVolumeService;
 use App\Services\PrincipalDailyReleaseService;
 use App\Services\CommissionWalletReconciliationService;
@@ -489,6 +491,25 @@ class Services extends BaseService
 
         return new InvestmentRewardService();
     }
+
+    public static function investmentPaymentSettingsService(bool $getShared = true): InvestmentPaymentSettingsService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('investmentPaymentSettingsService');
+        }
+
+        return new InvestmentPaymentSettingsService();
+    }
+
+    public static function dualSessionService(bool $getShared = true): DualSessionService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('dualSessionService');
+        }
+
+        return new DualSessionService();
+    }
+
 
     public static function walletReconciliationService(bool $getShared = true): WalletReconciliationService
     {

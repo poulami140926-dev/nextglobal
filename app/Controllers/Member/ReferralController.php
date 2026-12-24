@@ -61,18 +61,27 @@ class ReferralController extends BaseController
             return redirect()->to(site_url('login'))->with('error', 'Member profile not found.');
         }
 
-        $depth = max(1, min(5, (int) ($this->request->getGet('depth') ?: 3)));
+        $depth = max(1, min(10, (int) ($this->request->getGet('depth') ?: 10)));
         $tree  = service('referralTeamService')->subtree($userId, $depth, 300);
-        $counts = service('referralTeamService')->countsForSponsor($userId, 3);
+        $counts = service('referralTeamService')->countsForSponsor($userId, 10);
 
-        $kpis = [
-            KpiCardFactory::ok('level1', 'Level 1', $counts['levels'][1]['total'] ?? 0, 'cyan', 'bi-1-circle', 'members'),
-            KpiCardFactory::ok('level2', 'Level 2', $counts['levels'][2]['total'] ?? 0, 'indigo', 'bi-2-circle', 'members'),
-            KpiCardFactory::ok('level3', 'Level 3', $counts['levels'][3]['total'] ?? 0, 'teal', 'bi-3-circle', 'members'),
+        $levelColors = ['cyan', 'indigo', 'teal', 'purple', 'blue', 'green', 'orange', 'red', 'amber', 'gray'];
+        $kpis = [];
+        for ($level = 1; $level <= 10; $level++) {
+            $kpis[] = KpiCardFactory::ok(
+                'level' . $level,
+                'Level ' . $level,
+                $counts['levels'][$level]['total'] ?? 0,
+                $levelColors[$level - 1],
+                'bi-diagram-3',
+                'members'
+            );
+        }
+        $kpis = array_merge($kpis, [
             KpiCardFactory::ok('team_total', 'Total Team', $counts['total'], 'blue', 'bi-diagram-3', 'members'),
             KpiCardFactory::ok('team_active', 'Active Team', $counts['active'], 'green', 'bi-person-check', 'members'),
             KpiCardFactory::ok('team_inactive', 'Inactive Team', $counts['inactive'], 'orange', 'bi-person-dash', 'members'),
-        ];
+        ]);
 
         return view('member/referrals/genealogy', [
             'title'   => 'My Genealogy',

@@ -12,6 +12,11 @@ class GuestFilter implements FilterInterface
 {
     public function before(RequestInterface $request, $arguments = null)
     {
+        $path = trim(uri_string(), '/');
+        if ($path === 'login' || $path === 'admin/login') {
+            return null;
+        }
+
         if (! auth()->loggedIn()) {
             return null;
         }

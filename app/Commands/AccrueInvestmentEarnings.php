@@ -12,7 +12,10 @@ class AccrueInvestmentEarnings extends BaseCommand
     protected $group       = 'Investment';
     protected $name        = 'investment:accrue-daily';
     protected $description = 'Accrue missing daily earnings for approved USD investments.';
-    protected $usage       = 'investment:accrue-daily';
+    protected $usage       = 'investment:accrue-daily [--date YYYY-MM-DD]';
+    protected $options     = [
+        '--date' => 'Optional accrual target date (default: current date).',
+    ];
 
     public function run(array $params)
     {
@@ -22,7 +25,10 @@ class AccrueInvestmentEarnings extends BaseCommand
             return 1;
         }
 
-        $result = service('investmentRewardService')->accrueThrough(date('Y-m-d'));
+        $targetDate = trim((string) (CLI::getOption('date') ?? ''));
+        $result = service('investmentRewardService')->accrueThrough(
+            $targetDate !== '' ? $targetDate : date('Y-m-d')
+        );
         CLI::write(
             'Daily entries created: ' . $result['entries_created']
             . ' | Total accrued: $' . $result['amount_usd'],

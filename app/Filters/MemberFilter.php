@@ -12,6 +12,9 @@ class MemberFilter implements FilterInterface
 {
     public function before(RequestInterface $request, $arguments = null)
     {
+        $dual = service('dualSessionService');
+        $dual->switchToRole('member');
+
         if (! auth()->loggedIn()) {
             return redirect()->to(site_url('login'))->with('error', 'Please sign in to continue.');
         }
