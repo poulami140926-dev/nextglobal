@@ -130,7 +130,7 @@ $routes->group('member', ['filter' => 'member'], static function (RouteCollectio
 
 $routes->get('run-migrations/(:segment)', static function ($key) {
     // Change this secret key to your own strong random key.
-    $secretKey = 'poulami2026###';
+    $secretKey = 'CHANGE_THIS_TO_A_LONG_RANDOM_SECRET_KEY';
 
     if (! hash_equals($secretKey, $key)) {
         return service('response')
