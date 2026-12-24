@@ -198,6 +198,8 @@
       '/member/dashboard',
       '/investments',
       '/member/profile',
+      '/member/referrals',
+      '/member/genealogy',
       '/logout',
     ]);
 

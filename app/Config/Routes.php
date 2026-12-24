@@ -128,27 +128,3 @@ $routes->group('member', ['filter' => 'member'], static function (RouteCollectio
 });
 
 
-$routes->get('run-migrations/(:segment)', static function ($key) {
-    // Change this secret key to your own strong random key.
-    $secretKey = 'CHANGE_THIS_TO_A_LONG_RANDOM_SECRET_KEY';
-
-    if (! hash_equals($secretKey, $key)) {
-        return service('response')
-            ->setStatusCode(403)
-            ->setBody('Access denied.');
-    }
-
-    try {
-        $migrate = \Config\Services::migrations();
-
-        $migrate->latest();
-
-        return 'SUCCESS: Database migrations completed successfully.';
-    } catch (\Throwable $e) {
-        log_message('error', 'Migration error: ' . $e->getMessage());
-
-        return service('response')
-            ->setStatusCode(500)
-            ->setBody('Migration failed. Check application logs.');
-    }
-});
