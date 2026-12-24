@@ -56,7 +56,7 @@ $sv = $supportViewContext ?? null;
             <i class="bi bi-cash-stack"></i><span class="nav-label">My Investments</span>
         </a>
 
-        <div class="nav-section-title">Team</div>
+        <div class="nav-section-title">Team </div>
         <a class="side-link <?= $is($panelBase . '/referrals') && ! $is($panelBase . '/referrals/business') ? 'active' : '' ?>" href="<?= $panelUrl('referrals') ?>">
             <i class="bi bi-people"></i><span class="nav-label">My Referrals</span>
         </a>
